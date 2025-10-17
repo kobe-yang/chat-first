@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fox.chat.first.server.dao.mapper.ChatGroupMapper">
+    <resultMap id="ChatGroupMap" type="com.fox.chat.first.server.dao.entity.ChatGroup">
+        <id property="id" column="id"/>
+        <result property="groupName" column="group_name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="maxMembers" column="max_members"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.fox.chat.first.server.dao.entity.ChatGroup" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO chat_group (group_name, avatar, creator_id, max_members, status, create_time, update_time)
+        VALUES (#{groupName}, #{avatar}, #{creatorId}, #{maxMembers}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.fox.chat.first.server.dao.entity.ChatGroup">
+        UPDATE chat_group
+        SET group_name=#{groupName}, avatar=#{avatar}, max_members=#{maxMembers}, status=#{status}
+        WHERE id=#{id}
+    </update>
+
+    <select id="selectById" resultMap="ChatGroupMap" parameterType="long">
+        SELECT id, group_name, avatar, creator_id, max_members, status, create_time, update_time
+        FROM chat_group WHERE id=#{id}
+    </select>
+
+    <select id="selectAll" resultMap="ChatGroupMap">
+        SELECT id, group_name, avatar, creator_id, max_members, status, create_time, update_time FROM chat_group
+    </select>
+</mapper>
+

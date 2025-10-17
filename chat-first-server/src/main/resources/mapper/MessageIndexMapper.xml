@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fox.chat.first.server.dao.mapper.MessageIndexMapper">
+    <resultMap id="MessageIndexMap" type="com.fox.chat.first.server.dao.entity.MessageIndex">
+        <id property="id" column="id"/>
+        <result property="senderId" column="sender_id"/>
+        <result property="receiverId" column="receiver_id"/>
+        <result property="receiverType" column="receiver_type"/>
+        <result property="messageId" column="message_id"/>
+        <result property="isRead" column="is_read"/>
+        <result property="readTime" column="read_time"/>
+        <result property="deviceId" column="device_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.fox.chat.first.server.dao.entity.MessageIndex" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO message_index (sender_id, receiver_id, receiver_type, message_id, is_read, read_time, device_id, create_time)
+        VALUES (#{senderId}, #{receiverId}, #{receiverType}, #{messageId}, #{isRead}, #{readTime}, #{deviceId}, #{createTime})
+    </insert>
+
+    <select id="selectByReceiver" resultMap="MessageIndexMap">
+        SELECT id, sender_id, receiver_id, receiver_type, message_id, is_read, read_time, device_id, create_time
+        FROM message_index
+        WHERE receiver_id=#{receiverId} AND receiver_type=#{receiverType}
+        <if test="isRead != null">
+            AND is_read=#{isRead}
+        </if>
+        ORDER BY id DESC
+    </select>
+
+    <update id="markRead">
+        UPDATE message_index SET is_read=1, read_time=NOW() WHERE id=#{id}
+    </update>
+
+    <select id="selectDialogHistory" resultMap="MessageIndexMap">
+        SELECT id, sender_id, receiver_id, receiver_type, message_id, is_read, read_time, device_id, create_time
+        FROM message_index
+        WHERE receiver_type=1 AND (
+            (sender_id=#{userA} AND receiver_id=#{userB}) OR
+            (sender_id=#{userB} AND receiver_id=#{userA})
+        )
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+</mapper>
+

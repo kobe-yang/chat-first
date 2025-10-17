@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fox.chat.first.server.dao.mapper.UserSessionMapper">
+    <resultMap id="UserSessionMap" type="com.fox.chat.first.server.dao.entity.UserSession">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="targetId" column="target_id"/>
+        <result property="targetType" column="target_type"/>
+        <result property="unreadCount" column="unread_count"/>
+        <result property="lastMessageId" column="last_message_id"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="upsert" parameterType="com.fox.chat.first.server.dao.entity.UserSession">
+        INSERT INTO user_session (user_id, target_id, target_type, unread_count, last_message_id, update_time)
+        VALUES (#{userId}, #{targetId}, #{targetType}, #{unreadCount}, #{lastMessageId}, #{updateTime})
+        ON DUPLICATE KEY UPDATE
+          unread_count=VALUES(unread_count),
+          last_message_id=VALUES(last_message_id),
+          update_time=VALUES(update_time)
+    </insert>
+
+    <update id="resetUnread">
+        UPDATE user_session SET unread_count=0, update_time=NOW()
+        WHERE user_id=#{userId} AND target_id=#{targetId} AND target_type=#{targetType}
+    </update>
+
+    <update id="incrUnread">
+        UPDATE user_session SET unread_count = unread_count + #{delta}, update_time=NOW()
+        WHERE user_id=#{userId} AND target_id=#{targetId} AND target_type=#{targetType}
+    </update>
+
+    <select id="selectByUserId" resultMap="UserSessionMap" parameterType="long">
+        SELECT id, user_id, target_id, target_type, unread_count, last_message_id, update_time
+        FROM user_session WHERE user_id=#{userId}
+    </select>
+</mapper>
+
